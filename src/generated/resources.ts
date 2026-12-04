@@ -102,10 +102,27 @@ export interface V1GeoSearchParams {
 
 /** Path and query parameters for `GET /api/v1/horoscope/daily/bulk`. */
 export interface V1HoroscopeDailyBulkParams {
+  /**
+   * YYYY-MM-DD or 'today'
+   */
   date?: string;
+  /**
+   * Timezone (deprecated, use tz_str)
+   */
   timezone?: string;
+  /**
+   * Timezone string (e.g. 'Europe/Paris' or 'AUTO'). Default: AUTO
+   */
   tz_str?: string | null;
-  locale?: string;
+  /**
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
+   */
+  lang?: string | null;
+  /**
+   * Deprecated alias for lang
+   * @deprecated
+   */
+  locale?: string | null;
 }
 
 /** Path and query parameters for `GET /api/v1/horoscope/daily/sign`. */
@@ -127,7 +144,7 @@ export interface V1HoroscopeDailySignParams {
    */
   tz_str?: string | null;
   /**
-   * Interpretation language. Supported: en, fr, it, hi. Default: en
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
    */
   lang?: string | null;
   /**
@@ -486,7 +503,7 @@ export interface V2HoroscopeDailySignParams {
   date?: string;
   tz_str?: string | null;
   /**
-   * Interpretation language. Supported: en, fr, it, hi. Default: en
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
    */
   lang?: string | null;
   /**
@@ -647,7 +664,7 @@ export interface V3HoroscopeDailySignParams {
    */
   tz_str?: string | null;
   /**
-   * Interpretation language. Supported: en, fr, it, hi. Default: en
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
    */
   lang?: string | null;
   /**
