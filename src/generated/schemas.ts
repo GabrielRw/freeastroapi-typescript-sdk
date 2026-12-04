@@ -2210,6 +2210,7 @@ export interface ChartMetadata {
   house_system: string;
   node_type: string;
   timezone_used: string;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface ChartPayload {
@@ -3166,6 +3167,7 @@ export interface DashaActivePeriod {
   elapsed_days: number;
   remaining_days: number;
   path: Array<string>;
+  [key: string]: unknown;
 }
 
 export interface DashaBalance {
@@ -3178,6 +3180,7 @@ export interface DashaBalance {
   remaining_years: number;
   elapsed_fraction: number;
   remaining_fraction: number;
+  [key: string]: unknown;
 }
 
 export interface DashaMetadata {
@@ -3187,10 +3190,12 @@ export interface DashaMetadata {
   house_system: string;
   node_type: string;
   timezone_used: string;
+  ephemeris?: EphemerisInfo;
   system: string;
   levels_requested: number;
   reference_date: string;
   dasha_mode: "classical" | "astrosage";
+  [key: string]: unknown;
 }
 
 /**
@@ -3320,6 +3325,10 @@ export interface DashaRequestV2 {
    * Vimshottari dasha calculation profile. Use astrosage only when exact AstroSage compatibility is required.
    */
   dasha_mode?: "classical" | "astrosage";
+  /**
+   * date: calendar-date boundaries (default). datetime: exact boundary instants from the unrounded Moon and 365.25-day years, added as start_datetime/end_datetime in UTC (requires dasha_mode=classical).
+   */
+  boundary_precision?: "date" | "datetime";
 }
 
 export interface DashaV2Response {
@@ -3564,6 +3573,16 @@ export interface EphemerisGridCell {
   entered_sign: boolean;
   station: boolean;
   [key: string]: unknown;
+}
+
+/**
+ * Ephemeris engine that computed a response (calculation provenance).
+ */
+export interface EphemerisInfo {
+  provider: string;
+  name: string;
+  version: string;
+  data?: string | null;
 }
 
 export interface EphemerisMeta {
@@ -4347,7 +4366,13 @@ export interface ExperimentalNatalChartRequest {
   mean_lilith?: boolean | null;
   true_lilith?: boolean | null;
   chiron?: boolean | null;
+  /**
+   * Include Chiron's Invisible Door (PI, Castanier's porte invisible): the directed zodiacal midpoint from Uranus to Saturn, Uranus + ((Saturn - Uranus) mod 360) / 2. Returned in planets[] with id 'chiron_invisible_door' and used in aspects. Also accepted in include_features as 'pi'.
+   */
   chiron_invisible_door?: boolean | null;
+  /**
+   * Include Chiron's Visible Door (PV, Castanier's porte visible): the point opposite the Invisible Door (PI + 180 degrees). Returned in planets[] with id 'chiron_visible_door' and used in aspects. Also accepted in include_features as 'pv'.
+   */
   chiron_visible_door?: boolean | null;
   true_node?: boolean | null;
   mean_node?: boolean | null;
@@ -4371,6 +4396,9 @@ export interface ExperimentalNatalChartRequest {
   include_fixed_stars?: boolean | null;
   fixed_stars?: Array<string> | null;
   fixed_star_packs?: Array<string> | null;
+  /**
+   * Extra bodies and points to add to planets[], as an alternative to the boolean flags. Accepts: lilith, true_lilith, chiron, true_node, mean_node, pholus, ceres, pallas, juno, vesta; Chiron's Doors chiron_invisible_door (alias 'pi') and chiron_visible_door (alias 'pv'); Hamburg/Uranian hypotheticals cupido, hades, zeus, kronos, apollon, admetos, vulkanus, poseidon; and the time-dependent points ascendant, mc, vertex, part_of_fortune, which require time_known=true.
+   */
   include_features?: Array<string> | null;
   include_dominants?: boolean | null;
   /**
@@ -7316,7 +7344,13 @@ export interface NatalChartRequest {
   mean_lilith?: boolean | null;
   true_lilith?: boolean | null;
   chiron?: boolean | null;
+  /**
+   * Include Chiron's Invisible Door (PI, Castanier's porte invisible): the directed zodiacal midpoint from Uranus to Saturn, Uranus + ((Saturn - Uranus) mod 360) / 2. Returned in planets[] with id 'chiron_invisible_door' and used in aspects. Also accepted in include_features as 'pi'.
+   */
   chiron_invisible_door?: boolean | null;
+  /**
+   * Include Chiron's Visible Door (PV, Castanier's porte visible): the point opposite the Invisible Door (PI + 180 degrees). Returned in planets[] with id 'chiron_visible_door' and used in aspects. Also accepted in include_features as 'pv'.
+   */
   chiron_visible_door?: boolean | null;
   true_node?: boolean | null;
   mean_node?: boolean | null;
@@ -7340,6 +7374,9 @@ export interface NatalChartRequest {
   include_fixed_stars?: boolean | null;
   fixed_stars?: Array<string> | null;
   fixed_star_packs?: Array<string> | null;
+  /**
+   * Extra bodies and points to add to planets[], as an alternative to the boolean flags. Accepts: lilith, true_lilith, chiron, true_node, mean_node, pholus, ceres, pallas, juno, vesta; Chiron's Doors chiron_invisible_door (alias 'pi') and chiron_visible_door (alias 'pv'); Hamburg/Uranian hypotheticals cupido, hades, zeus, kronos, apollon, admetos, vulkanus, poseidon; and the time-dependent points ascendant, mc, vertex, part_of_fortune, which require time_known=true.
+   */
   include_features?: Array<string> | null;
   include_dominants?: boolean | null;
   /**
@@ -7540,7 +7577,13 @@ export interface NatalInsightsRequest {
   mean_lilith?: boolean | null;
   true_lilith?: boolean | null;
   chiron?: boolean | null;
+  /**
+   * Include Chiron's Invisible Door (PI, Castanier's porte invisible): the directed zodiacal midpoint from Uranus to Saturn, Uranus + ((Saturn - Uranus) mod 360) / 2. Returned in planets[] with id 'chiron_invisible_door' and used in aspects. Also accepted in include_features as 'pi'.
+   */
   chiron_invisible_door?: boolean | null;
+  /**
+   * Include Chiron's Visible Door (PV, Castanier's porte visible): the point opposite the Invisible Door (PI + 180 degrees). Returned in planets[] with id 'chiron_visible_door' and used in aspects. Also accepted in include_features as 'pv'.
+   */
   chiron_visible_door?: boolean | null;
   true_node?: boolean | null;
   mean_node?: boolean | null;
@@ -7564,6 +7607,9 @@ export interface NatalInsightsRequest {
   include_fixed_stars?: boolean | null;
   fixed_stars?: Array<string> | null;
   fixed_star_packs?: Array<string> | null;
+  /**
+   * Extra bodies and points to add to planets[], as an alternative to the boolean flags. Accepts: lilith, true_lilith, chiron, true_node, mean_node, pholus, ceres, pallas, juno, vesta; Chiron's Doors chiron_invisible_door (alias 'pi') and chiron_visible_door (alias 'pv'); Hamburg/Uranian hypotheticals cupido, hades, zeus, kronos, apollon, admetos, vulkanus, poseidon; and the time-dependent points ascendant, mc, vertex, part_of_fortune, which require time_known=true.
+   */
   include_features?: Array<string> | null;
   include_dominants?: boolean | null;
   /**
@@ -10112,6 +10158,7 @@ export interface TransitInsightMeta {
   include_houses: boolean;
   timeline_pass_count: number;
   generated_fact_count: number;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface TransitInsightsResponse {
@@ -10230,6 +10277,7 @@ export interface TransitSearchMeta {
   range_end: string;
   generated_at: string;
   resolved_time?: Record<string, unknown> | null;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface TransitSearchNextExact {
@@ -10347,6 +10395,7 @@ export interface TransitTimelineIndexMeta {
   range_end: string;
   generated_at: string;
   resolved_time?: Record<string, unknown> | null;
+  ephemeris?: EphemerisInfo;
   chart_id: string;
   generated_document_count: number;
   timeline_pass_count: number;
@@ -10368,6 +10417,7 @@ export interface TransitTimelineMeta {
   range_end: string;
   generated_at: string;
   resolved_time?: Record<string, unknown> | null;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface TransitTimelineRequest {
@@ -10507,7 +10557,7 @@ export interface TransitsCalculateTransitPlanet {
   sign: string;
   pos: number;
   abs_pos: number;
-  house: number;
+  house?: number | null;
   retrograde: boolean;
   speed: number;
   variant?: string | null;
@@ -10629,6 +10679,7 @@ export interface VargasMetadata {
   house_system: string;
   node_type: string;
   timezone_used: string;
+  ephemeris?: EphemerisInfo;
   requested_divisions: Array<number>;
   supported_divisions: Array<number>;
   calibrated_divisions: Array<number>;
