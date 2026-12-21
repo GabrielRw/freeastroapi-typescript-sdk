@@ -102,10 +102,27 @@ export interface V1GeoSearchParams {
 
 /** Path and query parameters for `GET /api/v1/horoscope/daily/bulk`. */
 export interface V1HoroscopeDailyBulkParams {
+  /**
+   * YYYY-MM-DD or 'today'
+   */
   date?: string;
+  /**
+   * Timezone (deprecated, use tz_str)
+   */
   timezone?: string;
+  /**
+   * Timezone string (e.g. 'Europe/Paris' or 'AUTO'). Default: AUTO
+   */
   tz_str?: string | null;
-  locale?: string;
+  /**
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
+   */
+  lang?: string | null;
+  /**
+   * Deprecated alias for lang
+   * @deprecated
+   */
+  locale?: string | null;
 }
 
 /** Path and query parameters for `GET /api/v1/horoscope/daily/sign`. */
@@ -127,7 +144,7 @@ export interface V1HoroscopeDailySignParams {
    */
   tz_str?: string | null;
   /**
-   * Interpretation language. Supported: en, fr, it, hi. Default: en
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
    */
   lang?: string | null;
   /**
@@ -486,7 +503,7 @@ export interface V2HoroscopeDailySignParams {
   date?: string;
   tz_str?: string | null;
   /**
-   * Interpretation language. Supported: en, fr, it, hi. Default: en
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
    */
   lang?: string | null;
   /**
@@ -647,7 +664,7 @@ export interface V3HoroscopeDailySignParams {
    */
   tz_str?: string | null;
   /**
-   * Interpretation language. Supported: en, fr, it, hi. Default: en
+   * Interpretation language. Supported: en, fr, it, hi, ar. Default: en
    */
   lang?: string | null;
   /**
@@ -1574,6 +1591,29 @@ export class VedicResource {
   }
 
   /**
+   * Get KP Horary Chart from a 1-249 Number (v2)
+   *
+   * Return a Krishnamurti Paddhati horary (Prashna) chart.
+   *
+   * `POST /api/v2/vedic/kp/horary`
+   */
+  kpHorary<T = Schemas.KPHoraryResponse>(body: Schemas.KPHoraryRequest, options?: EndpointRequestOptions): Promise<T> {
+    return this.client.request<T>("POST", "/api/v2/vedic/kp/horary", withPayload(options, undefined, body));
+  }
+
+  /**
+   * List the 249 KP Horary Numbers (v2)
+   *
+   * Return the 249 KP horary divisions: 243 subs, with the six subs that
+   * straddle a sign boundary split in two.
+   *
+   * `GET /api/v2/vedic/kp/horary/table`
+   */
+  kpHoraryTable<T = Schemas.KPHoraryTableResponse>(options?: EndpointRequestOptions): Promise<T> {
+    return this.client.request<T>("GET", "/api/v2/vedic/kp/horary/table", withPayload(options, undefined, undefined));
+  }
+
+  /**
    * Render KP Chart and Tables (v2)
    *
    * Render the same complete KP calculation as an accessible SVG or PNG.
@@ -2466,6 +2506,8 @@ export const OPERATIONS: readonly OperationInfo[] = [
   { operationId: "v2_vedic_horoscope_daily_personal", method: "POST", path: "/api/v2/vedic/horoscope/daily/personal", accessor: ["vedic","horoscope","dailyPersonal"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v2_vedic_horoscope_daily_sign", method: "GET", path: "/api/v2/vedic/horoscope/daily/sign", accessor: ["vedic","horoscope","dailySign"], hasBody: false, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v2_vedic_kp", method: "POST", path: "/api/v2/vedic/kp", accessor: ["vedic","kp"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
+  { operationId: "v2_vedic_kp_horary", method: "POST", path: "/api/v2/vedic/kp/horary", accessor: ["vedic","kpHorary"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
+  { operationId: "v2_vedic_kp_horary_table", method: "GET", path: "/api/v2/vedic/kp/horary/table", accessor: ["vedic","kpHoraryTable"], hasBody: false, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v2_vedic_kp_render", method: "POST", path: "/api/v2/vedic/kp/render", accessor: ["vedic","kpRender"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v2_vedic_match", method: "POST", path: "/api/v2/vedic/match", accessor: ["vedic","match"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v2_vedic_muhurat_personalized_search", method: "POST", path: "/api/v2/vedic/muhurat/personalized-search", accessor: ["vedic","muhurat","personalizedSearch"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
