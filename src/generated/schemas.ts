@@ -979,6 +979,10 @@ export interface BaseChartRequestV1 {
    */
   minute: number;
   /**
+   * Second of birth (0-59)
+   */
+  second?: number;
+  /**
    * City name (optional)
    */
   city?: string;
@@ -2210,6 +2214,7 @@ export interface ChartMetadata {
   house_system: string;
   node_type: string;
   timezone_used: string;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface ChartPayload {
@@ -3166,6 +3171,7 @@ export interface DashaActivePeriod {
   elapsed_days: number;
   remaining_days: number;
   path: Array<string>;
+  [key: string]: unknown;
 }
 
 export interface DashaBalance {
@@ -3178,6 +3184,7 @@ export interface DashaBalance {
   remaining_years: number;
   elapsed_fraction: number;
   remaining_fraction: number;
+  [key: string]: unknown;
 }
 
 export interface DashaMetadata {
@@ -3187,10 +3194,12 @@ export interface DashaMetadata {
   house_system: string;
   node_type: string;
   timezone_used: string;
+  ephemeris?: EphemerisInfo;
   system: string;
   levels_requested: number;
   reference_date: string;
   dasha_mode: "classical" | "astrosage";
+  [key: string]: unknown;
 }
 
 /**
@@ -3217,6 +3226,10 @@ export interface DashaRequestV1 {
    * Minute of birth (0-59)
    */
   minute: number;
+  /**
+   * Second of birth (0-59)
+   */
+  second?: number;
   /**
    * City name (optional)
    */
@@ -3320,6 +3333,10 @@ export interface DashaRequestV2 {
    * Vimshottari dasha calculation profile. Use astrosage only when exact AstroSage compatibility is required.
    */
   dasha_mode?: "classical" | "astrosage";
+  /**
+   * date: calendar-date boundaries (default). datetime: exact boundary instants from the unrounded Moon and 365.25-day years, added as start_datetime/end_datetime in UTC (requires dasha_mode=classical).
+   */
+  boundary_precision?: "date" | "datetime";
 }
 
 export interface DashaV2Response {
@@ -3564,6 +3581,16 @@ export interface EphemerisGridCell {
   entered_sign: boolean;
   station: boolean;
   [key: string]: unknown;
+}
+
+/**
+ * Ephemeris engine that computed a response (calculation provenance).
+ */
+export interface EphemerisInfo {
+  provider: string;
+  name: string;
+  version: string;
+  data?: string | null;
 }
 
 export interface EphemerisMeta {
@@ -4329,6 +4356,9 @@ export interface ExperimentalNatalChartRequest {
   renderer?: "default";
   theme?: string | null;
   format?: string | null;
+  /**
+   * Label language for chart data (planet, sign, aspect, house and angle names): en, tr, fr, es, ru, vi, pt or ar. Regional forms such as 'ar-SA' are accepted. Also sets the interpretation language (translated interpretations require style='improved').
+   */
   lang?: string | null;
   size?: number | null;
   glyphs?: boolean | null;
@@ -4347,7 +4377,13 @@ export interface ExperimentalNatalChartRequest {
   mean_lilith?: boolean | null;
   true_lilith?: boolean | null;
   chiron?: boolean | null;
+  /**
+   * Include Chiron's Invisible Door (PI, Castanier's porte invisible): the directed zodiacal midpoint from Uranus to Saturn, Uranus + ((Saturn - Uranus) mod 360) / 2. Returned in planets[] with id 'chiron_invisible_door' and used in aspects. Also accepted in include_features as 'pi'.
+   */
   chiron_invisible_door?: boolean | null;
+  /**
+   * Include Chiron's Visible Door (PV, Castanier's porte visible): the point opposite the Invisible Door (PI + 180 degrees). Returned in planets[] with id 'chiron_visible_door' and used in aspects. Also accepted in include_features as 'pv'.
+   */
   chiron_visible_door?: boolean | null;
   true_node?: boolean | null;
   mean_node?: boolean | null;
@@ -4371,6 +4407,9 @@ export interface ExperimentalNatalChartRequest {
   include_fixed_stars?: boolean | null;
   fixed_stars?: Array<string> | null;
   fixed_star_packs?: Array<string> | null;
+  /**
+   * Extra bodies and points to add to planets[], as an alternative to the boolean flags. Accepts: lilith, true_lilith, chiron, true_node, mean_node, pholus, ceres, pallas, juno, vesta; Chiron's Doors chiron_invisible_door (alias 'pi') and chiron_visible_door (alias 'pv'); Hamburg/Uranian hypotheticals cupido, hades, zeus, kronos, apollon, admetos, vulkanus, poseidon; and the time-dependent points ascendant, mc, vertex, part_of_fortune, which require time_known=true.
+   */
   include_features?: Array<string> | null;
   include_dominants?: boolean | null;
   /**
@@ -6003,6 +6042,158 @@ export interface KPDashaTimelinePeriod {
   sub_periods?: Array<KPDashaTimelinePeriod> | null;
 }
 
+export interface KPHoraryDivision {
+  number: number;
+  start_degree: number;
+  end_degree: number;
+  span_degrees: number;
+  sign: string;
+  sign_id: number;
+  start_degree_in_sign: number;
+  start_dms: string;
+  sign_lord: string;
+  nakshatra: string;
+  nakshatra_id: number;
+  star_lord: string;
+  sub_lord: string;
+  split_at_sign_boundary: boolean;
+}
+
+export interface KPHoraryInfo {
+  number: number;
+  division: KPHoraryDivision;
+  ascendant_point: string;
+  ascendant_policy: string;
+  ascendant_degree: number;
+  cusp_method: string;
+}
+
+export interface KPHoraryMetadata {
+  endpoint_version: string;
+  ruleset_version: string;
+  calculation_engine: string;
+  planet_position_policy: string;
+  ayanamsha: string;
+  house_system: string;
+  house_code: string;
+  node_type: string;
+  timezone_used: string;
+  julian_day_ut: number;
+  subdivision_basis: string;
+  subdivision_boundary_policy: string;
+  significator_policy: string;
+  node_policy: string;
+  horary_ascendant_policy: string;
+  horary_solver: KPHorarySolver;
+}
+
+export interface KPHoraryRequest {
+  /**
+   * Year the question was asked (0-2399; 0 = 1 BCE)
+   */
+  year: number;
+  /**
+   * Month the question was asked (1-12)
+   */
+  month: number;
+  /**
+   * Day the question was asked (1-31)
+   */
+  day: number;
+  /**
+   * Hour the question was asked (0-23)
+   */
+  hour: number;
+  /**
+   * Minute the question was asked (0-59)
+   */
+  minute: number;
+  /**
+   * Second the question was asked (0-59)
+   */
+  second?: number;
+  /**
+   * Place where the question was asked (optional if lat/lng are given)
+   */
+  city?: string;
+  /**
+   * Latitude
+   */
+  lat?: number | null;
+  /**
+   * Longitude
+   */
+  lng?: number | null;
+  /**
+   * Timezone: AUTO, LMT, or standard (e.g. Europe/Berlin)
+   */
+  tz_str?: string;
+  /**
+   * KP endpoint invariant. Uses the Krishnamurti (KP) ayanamsha.
+   */
+  ayanamsha?: "kp";
+  /**
+   * KP endpoint invariant. Uses sidereal Placidus house cusps, computed for the horary Ascendant at the question latitude. Unavailable beyond about 66 degrees latitude.
+   */
+  house_system?: "placidus";
+  /**
+   * Node type (mean/true)
+   */
+  node_type?: string;
+  /**
+   * Date used to mark the active dasha periods. Defaults to the local date of the question.
+   */
+  reference_date?: string | null;
+  /**
+   * KP horary number chosen by the querent (1-249). It fixes the Ascendant at the start degree of the matching KP sub; see GET /api/v2/vedic/kp/horary/table.
+   */
+  horary_number: number;
+  /**
+   * Vimshottari depth from the question-moment Moon: 1=Maha, 2=+Antar, 3=+Pratyantar.
+   */
+  dasha_levels?: number;
+  /**
+   * Where the number places the Ascendant inside its KP sub: 'start' (traditional 249 tables and most KP software) or 'mid' (middle of the sub, used by some software).
+   */
+  ascendant_point?: "start" | "mid";
+}
+
+export interface KPHoraryResponse {
+  system: KPSystem;
+  horary: KPHoraryInfo;
+  question: KPBirthContext;
+  ayanamsha: KPAyanamsha;
+  angles: KPAngles;
+  ascendant: KPAscendant;
+  planets: Array<KPPlanet>;
+  cusps: Array<KPCusp>;
+  cuspal_sub_lord_table: Array<KPCuspalSubLordRow>;
+  planet_significators: Array<KPPlanetSignificator>;
+  house_significators: Array<KPHouseSignificator>;
+  ruling_planets: KPRulingPlanets;
+  /**
+   * Vimshottari dasha from the Moon at the question moment. It keeps the /kp dasha shape, so birth_balance is the balance running at the question moment.
+   */
+  dasha: KPDashaResponse;
+  metadata: KPHoraryMetadata;
+}
+
+export interface KPHorarySolver {
+  true_obliquity_degrees: number;
+  true_ayanamsha_degrees: number;
+  tropical_ascendant_degrees: number;
+  ascendant_residual_arcseconds: number;
+}
+
+export interface KPHoraryTableResponse {
+  count: number;
+  /**
+   * Ascendant placement used when a horary request omits ascendant_point.
+   */
+  default_ascendant_point: string;
+  divisions: Array<KPHoraryDivision>;
+}
+
 export interface KPHouseSignificator {
   house: number;
   levels: KPHouseSignificatorLevels;
@@ -6086,6 +6277,10 @@ export interface KPRulingPlanets {
   moment_basis: string;
   timezone_used: string;
   day_lord: string;
+  /**
+   * Local sunrise that opened the Vedic day used for day_lord. Omitted when the Sun did not rise (polar night or midnight sun) and the civil weekday was used instead.
+   */
+  day_start?: string | null;
   ascendant: KPRulingPoint;
   moon: KPRulingPoint;
   components: Array<KPRulingComponent>;
@@ -7298,6 +7493,9 @@ export interface NatalChartRequest {
   renderer?: "default";
   theme?: string | null;
   format?: string | null;
+  /**
+   * Label language for chart data (planet, sign, aspect, house and angle names): en, tr, fr, es, ru, vi, pt or ar. Regional forms such as 'ar-SA' are accepted. Also sets the interpretation language (translated interpretations require style='improved').
+   */
   lang?: string | null;
   size?: number | null;
   glyphs?: boolean | null;
@@ -7316,7 +7514,13 @@ export interface NatalChartRequest {
   mean_lilith?: boolean | null;
   true_lilith?: boolean | null;
   chiron?: boolean | null;
+  /**
+   * Include Chiron's Invisible Door (PI, Castanier's porte invisible): the directed zodiacal midpoint from Uranus to Saturn, Uranus + ((Saturn - Uranus) mod 360) / 2. Returned in planets[] with id 'chiron_invisible_door' and used in aspects. Also accepted in include_features as 'pi'.
+   */
   chiron_invisible_door?: boolean | null;
+  /**
+   * Include Chiron's Visible Door (PV, Castanier's porte visible): the point opposite the Invisible Door (PI + 180 degrees). Returned in planets[] with id 'chiron_visible_door' and used in aspects. Also accepted in include_features as 'pv'.
+   */
   chiron_visible_door?: boolean | null;
   true_node?: boolean | null;
   mean_node?: boolean | null;
@@ -7340,6 +7544,9 @@ export interface NatalChartRequest {
   include_fixed_stars?: boolean | null;
   fixed_stars?: Array<string> | null;
   fixed_star_packs?: Array<string> | null;
+  /**
+   * Extra bodies and points to add to planets[], as an alternative to the boolean flags. Accepts: lilith, true_lilith, chiron, true_node, mean_node, pholus, ceres, pallas, juno, vesta; Chiron's Doors chiron_invisible_door (alias 'pi') and chiron_visible_door (alias 'pv'); Hamburg/Uranian hypotheticals cupido, hades, zeus, kronos, apollon, admetos, vulkanus, poseidon; and the time-dependent points ascendant, mc, vertex, part_of_fortune, which require time_known=true.
+   */
   include_features?: Array<string> | null;
   include_dominants?: boolean | null;
   /**
@@ -7522,6 +7729,9 @@ export interface NatalInsightsRequest {
   renderer?: "default";
   theme?: string | null;
   format?: string | null;
+  /**
+   * Label language for chart data (planet, sign, aspect, house and angle names): en, tr, fr, es, ru, vi, pt or ar. Regional forms such as 'ar-SA' are accepted. Also sets the interpretation language (translated interpretations require style='improved').
+   */
   lang?: string | null;
   size?: number | null;
   glyphs?: boolean | null;
@@ -7540,7 +7750,13 @@ export interface NatalInsightsRequest {
   mean_lilith?: boolean | null;
   true_lilith?: boolean | null;
   chiron?: boolean | null;
+  /**
+   * Include Chiron's Invisible Door (PI, Castanier's porte invisible): the directed zodiacal midpoint from Uranus to Saturn, Uranus + ((Saturn - Uranus) mod 360) / 2. Returned in planets[] with id 'chiron_invisible_door' and used in aspects. Also accepted in include_features as 'pi'.
+   */
   chiron_invisible_door?: boolean | null;
+  /**
+   * Include Chiron's Visible Door (PV, Castanier's porte visible): the point opposite the Invisible Door (PI + 180 degrees). Returned in planets[] with id 'chiron_visible_door' and used in aspects. Also accepted in include_features as 'pv'.
+   */
   chiron_visible_door?: boolean | null;
   true_node?: boolean | null;
   mean_node?: boolean | null;
@@ -7564,6 +7780,9 @@ export interface NatalInsightsRequest {
   include_fixed_stars?: boolean | null;
   fixed_stars?: Array<string> | null;
   fixed_star_packs?: Array<string> | null;
+  /**
+   * Extra bodies and points to add to planets[], as an alternative to the boolean flags. Accepts: lilith, true_lilith, chiron, true_node, mean_node, pholus, ceres, pallas, juno, vesta; Chiron's Doors chiron_invisible_door (alias 'pi') and chiron_visible_door (alias 'pv'); Hamburg/Uranian hypotheticals cupido, hades, zeus, kronos, apollon, admetos, vulkanus, poseidon; and the time-dependent points ascendant, mc, vertex, part_of_fortune, which require time_known=true.
+   */
   include_features?: Array<string> | null;
   include_dominants?: boolean | null;
   /**
@@ -7901,6 +8120,7 @@ export interface PanchangRequestV1 {
   day: number;
   hour?: number;
   minute?: number;
+  second?: number;
   city?: string;
   lat?: number | null;
   lng?: number | null;
@@ -10112,6 +10332,7 @@ export interface TransitInsightMeta {
   include_houses: boolean;
   timeline_pass_count: number;
   generated_fact_count: number;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface TransitInsightsResponse {
@@ -10230,6 +10451,7 @@ export interface TransitSearchMeta {
   range_end: string;
   generated_at: string;
   resolved_time?: Record<string, unknown> | null;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface TransitSearchNextExact {
@@ -10347,6 +10569,11 @@ export interface TransitTimelineIndexMeta {
   range_end: string;
   generated_at: string;
   resolved_time?: Record<string, unknown> | null;
+  /**
+   * Orbs applied to this response, in degrees: by_aspect (defaults merged with orb_settings), by_category and by_planet overrides, and resolution_order (first match wins).
+   */
+  orb_policy?: Record<string, unknown> | null;
+  ephemeris?: EphemerisInfo;
   chart_id: string;
   generated_document_count: number;
   timeline_pass_count: number;
@@ -10368,6 +10595,11 @@ export interface TransitTimelineMeta {
   range_end: string;
   generated_at: string;
   resolved_time?: Record<string, unknown> | null;
+  /**
+   * Orbs applied to this response, in degrees: by_aspect (defaults merged with orb_settings), by_category and by_planet overrides, and resolution_order (first match wins).
+   */
+  orb_policy?: Record<string, unknown> | null;
+  ephemeris?: EphemerisInfo;
 }
 
 export interface TransitTimelineRequest {
@@ -10507,7 +10739,7 @@ export interface TransitsCalculateTransitPlanet {
   sign: string;
   pos: number;
   abs_pos: number;
-  house: number;
+  house?: number | null;
   retrograde: boolean;
   speed: number;
   variant?: string | null;
@@ -10589,6 +10821,10 @@ export interface VargaRequest {
    */
   minute: number;
   /**
+   * Second of birth (0-59)
+   */
+  second?: number;
+  /**
    * City name (optional)
    */
   city?: string;
@@ -10629,6 +10865,7 @@ export interface VargasMetadata {
   house_system: string;
   node_type: string;
   timezone_used: string;
+  ephemeris?: EphemerisInfo;
   requested_divisions: Array<number>;
   supported_divisions: Array<number>;
   calibrated_divisions: Array<number>;
@@ -10903,6 +11140,10 @@ export interface VedicChartRequest {
    * Minute of birth (0-59)
    */
   minute: number;
+  /**
+   * Second of birth (0-59)
+   */
+  second?: number;
   /**
    * City name (optional)
    */
@@ -11284,6 +11525,10 @@ export interface VedicGocharTimelineRequest {
    * Minute of birth (0-59)
    */
   minute: number;
+  /**
+   * Second of birth (0-59)
+   */
+  second?: number;
   /**
    * City name (optional)
    */
@@ -11795,6 +12040,10 @@ export interface VedicTransitInsightsRequest {
    * Minute of birth (0-59)
    */
   minute: number;
+  /**
+   * Second of birth (0-59)
+   */
+  second?: number;
   /**
    * City name (optional)
    */
