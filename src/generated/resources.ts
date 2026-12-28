@@ -716,6 +716,18 @@ export class ChineseResource {
   }
 
   /**
+   * Render BaZi Chart (SVG/PNG)
+   *
+   * Draw the Four Pillars table (ten gods, stems, branches, hidden stems) and the luck pillars.
+   *
+   * `POST /api/v1/chinese/bazi/chart`
+   * Returns the response body (image/svg+xml, image/png) as text; for binary formats such as PNG pass `{ responseType: "bytes" }` and `T = Uint8Array`.
+   */
+  baziChart<T = string>(body: Schemas.BaziChartRenderRequest, options?: EndpointRequestOptions): Promise<T> {
+    return this.client.request<T>("POST", "/api/v1/chinese/bazi/chart", withPayload(options, undefined, body, { accept: "image/svg+xml, image/png", responseType: "text" }));
+  }
+
+  /**
    * Get Bazi Interaction & Star Dictionary
    *
    * Get the full mapping of Integer IDs to Interaction/Star definitions.
@@ -2395,6 +2407,7 @@ export interface OperationInfo {
 export const OPERATIONS: readonly OperationInfo[] = [
   { operationId: "v1_ai_generate", method: "POST", path: "/api/v1/ai/generate", accessor: ["ai","generate"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: true },
   { operationId: "v1_chinese_bazi", method: "POST", path: "/api/v1/chinese/bazi", accessor: ["chinese","bazi"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
+  { operationId: "v1_chinese_bazi_chart", method: "POST", path: "/api/v1/chinese/bazi/chart", accessor: ["chinese","baziChart"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v1_chinese_bazi_dictionary", method: "GET", path: "/api/v1/chinese/bazi/dictionary", accessor: ["chinese","baziDictionary"], hasBody: false, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v1_chinese_bazi_flow", method: "POST", path: "/api/v1/chinese/bazi/flow", accessor: ["chinese","baziFlow"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
   { operationId: "v1_chinese_bazi_health", method: "POST", path: "/api/v1/chinese/bazi/health", accessor: ["chinese","baziHealth"], hasBody: true, pathParams: [], deprecated: false, sideEffecting: false },
