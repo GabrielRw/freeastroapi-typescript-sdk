@@ -1081,6 +1081,9 @@ export interface BaziChartAstroDebug {
   resolved_timezone: string;
   time_standard: string;
   equation_of_time_minutes: number;
+  birth_instant_utc: string;
+  solar_term_reference_time: string;
+  solar_terms_timezone: string;
   solar_terms: Record<string, string>;
   [key: string]: unknown;
 }
@@ -1201,6 +1204,8 @@ export interface BaziChartInteractionTransformEvidence {
 
 export interface BaziChartLuckCycle {
   start_age_years: number;
+  start_age_months?: number | null;
+  start_age_days?: number | null;
   is_forward: boolean;
   pillars: Array<BaziChartLuckCyclePillar>;
   [key: string]: unknown;
@@ -1291,6 +1296,60 @@ export interface BaziChartProfessionalProfessionalDebug {
   structure_rationale: string;
   xi_ji_method: string;
   [key: string]: unknown;
+}
+
+export interface BaziChartRenderRequest {
+  year: number;
+  month: number;
+  day: number;
+  /**
+   * Birth hour. Omit it when the birth time is unknown: the hour pillar is then left blank instead of being calculated from an assumed time.
+   */
+  hour?: number | null;
+  /**
+   * Birth minute. Requires hour; defaults to 0.
+   */
+  minute?: number | null;
+  lat?: number | null;
+  lng?: number | null;
+  city?: string | null;
+  tz_str?: string | null;
+  sex?: "M" | "F";
+  time_standard?: "civil" | "true_solar" | "true_solar_absolute";
+  calendar?: "gregorian" | "julian";
+  /**
+   * Label language. Stems and branches are always drawn in Chinese. Aliases: zh, zh-CN, zh-SG (zh-Hans); zh-TW, zh-HK, zh-MO (zh-Hant).
+   */
+  lang?: "en" | "zh-Hans" | "zh-Hant";
+  /**
+   * Rendered output format.
+   */
+  format?: "svg" | "png";
+  /**
+   * Render the whole chart, only the four pillars, or only the luck pillars.
+   */
+  view?: "full" | "pillars" | "luck";
+  theme?: "light" | "dark";
+  /**
+   * Colour stems and branches by element. Off by default (monochrome).
+   */
+  color?: boolean;
+  /**
+   * rtl is the traditional order with the year pillar on the right; ltr puts it on the left.
+   */
+  column_order?: "rtl" | "ltr";
+  /**
+   * mobile is a narrower table with larger text, made for phone screens.
+   */
+  layout?: "desktop" | "mobile";
+  /**
+   * Image width in pixels: 960 for desktop and 390 for mobile by default. The height follows.
+   */
+  width?: number | null;
+  /**
+   * Raster scale used only when format is png.
+   */
+  png_quality_scale?: number;
 }
 
 export interface BaziChartResponse {
